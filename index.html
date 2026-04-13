@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<!-- ARQR V1 - A simple 3D white cube visualization using Three.js -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>White Cube</title>
+  <style>
+    /* Reset margins and padding for all elements */
+    * { margin: 0; padding: 0; }
+    /* Black background, hide overflow to prevent scrollbars */
+    body { background: #000; overflow: hidden; }
+    /* Ensure canvas displays as a block element */
+    canvas { display: block; }
+  </style>
+</head>
+<body>
+  <!-- Import map for Three.js modules to enable ES6 imports -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+  <script type="module">
+    // Import Three.js core library and orbit controls for camera interaction
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+    // Create the main 3D scene
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x111111);
+
+    // Set up perspective camera with 60° field of view
+    const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 100);
+    camera.position.set(0, 0, 3);
+
+    // Initialize WebGL renderer with antialiasing for smoother edges
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    document.body.appendChild(renderer.domElement);
+
+    // Create a white cube geometry and material
+    const geometry = new THREE.BoxGeometry(1, 1, 1);
+    const material = new THREE.MeshStandardMaterial({
+      color: 0xffffff,
+      roughness: 0.8,
+      metalness: 0.0
+    });
+    const cube = new THREE.Mesh(geometry, material);
+    scene.add(cube);
+
+    // Add ambient light for overall illumination
+    const ambient = new THREE.AmbientLight(0xffffff, 0.5);
+    scene.add(ambient);
+
+    // Add directional light for shadows and highlights
+    const directional = new THREE.DirectionalLight(0xffffff, 1.5);
+    directional.position.set(2, 3, 2);
+    scene.add(directional);
+
+    // Set up orbit controls for mouse interaction (rotate and zoom)
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.05;
+
+    // Handle window resize to maintain proper aspect ratio
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    // Main animation loop for continuous rendering
+    function animate() {
+      requestAnimationFrame(animate);
+      controls.update();
+      renderer.render(scene, camera);
+    }
+    animate();
+  </script>
+</body>
+</html>
